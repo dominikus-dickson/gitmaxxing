@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gitmaxxing</title>
+<meta name="claude:search" content="Gitmaxxing: peta interaktif Git berbahasa Indonesia untuk pemula dengan lima kolom Stash, Workspace, Staging, Local Repo dan Remote Repo serta garis panah yang menunjukkan bagaimana setiap command memindahkan data. Arahkan kursor ke command atau area untuk langsung melihat pop-up penjelasan bernomor (fungsi, analogi, sifat aksi, jebakan umum). Tema gelap dengan cahaya sorot hijau, garis sirkuit neon, navbar kaca, dan tulisan latar besar, mirip git cheatsheet visual.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--d0:#0F0F0F;--d1:#202020;--g:#5DD62C;--g2:#337418;--t:#F8F8F8;--t2:rgba(248,248,248,.74);--t3:rgba(248,248,248,.5);--t4:rgba(248,248,248,.3);--ln:rgba(248,248,248,.2);--ease:cubic-bezier(.2,.8,.2,1);--rh:30px;--rail:46px}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--d0)}
+body{margin:0;background:var(--d0);color:var(--t);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+code{overflow-wrap:anywhere}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.scroll{overflow-x:auto}
+
+/* latar animasi */
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+.top{position:relative;margin-top:-76px;padding-top:76px}
+.fxbg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}
+.glow{position:absolute;inset:0;background:radial-gradient(62% 48% at 50% -4%,rgba(93,214,44,.30),rgba(51,116,24,.16) 38%,rgba(32,32,32,.06) 62%,transparent 78%);animation:breathe 9s ease-in-out infinite}
+.glow::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(248,248,248,.018) 0 1px,transparent 1px 72px);-webkit-mask:radial-gradient(70% 60% at 50% 0%,#000,transparent 80%);mask:radial-gradient(70% 60% at 50% 0%,#000,transparent 80%)}
+.circ{position:absolute;top:0;width:min(34vw,360px);height:auto;overflow:visible}
+.circ.lft{left:0}.circ.rgt{right:0}
+.circ .b{fill:none;stroke:rgba(248,248,248,.16);stroke-width:1.2}
+.circ .n{fill:var(--d0);stroke:rgba(248,248,248,.34);stroke-width:1.2}
+.circ .sh{fill:none;stroke-width:1.6;filter:drop-shadow(0 0 4px rgba(93,214,44,.9)) drop-shadow(0 0 10px rgba(93,214,44,.5))}
+.circ .pu{fill:none;stroke:var(--g);stroke-width:2;stroke-linecap:round;stroke-dasharray:36 1200;stroke-dashoffset:36;opacity:0;filter:drop-shadow(0 0 6px var(--g));animation:pulse 5.5s ease-in-out infinite}
+.circ .pu.d2{animation-delay:1.8s}.circ .pu.d3{animation-delay:3.2s}
+@keyframes pulse{0%{stroke-dashoffset:36;opacity:0}10%{opacity:1}80%{opacity:1}100%{stroke-dashoffset:-300;opacity:0}}
+@keyframes breathe{0%,100%{opacity:.82}50%{opacity:1}}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* navbar kaca */
+.navw{position:sticky;top:12px;z-index:40;display:flex;justify-content:center;padding:12px 12px 0;pointer-events:none}
+.nav{pointer-events:auto;display:flex;align-items:center;gap:4px;max-width:100%;padding:5px;border:1px solid rgba(248,248,248,.12);border-radius:16px;background:rgba(32,32,32,.55);backdrop-filter:blur(16px) saturate(1.3);box-shadow:inset 0 1px 0 rgba(248,248,248,.08),0 10px 30px rgba(0,0,0,.45),0 0 30px rgba(93,214,44,.08)}
+.nav .nl0{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border-radius:11px;border:1px solid rgba(248,248,248,.12);background:linear-gradient(180deg,rgba(248,248,248,.08),rgba(248,248,248,.02))}
+.nav .lk{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.nav a{flex:none;display:flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid transparent;border-radius:11px;color:var(--t2);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;transition:color .25s,background .25s,border-color .25s}
+.nav a:hover{color:var(--t)}
+.nav a.act{color:var(--t);background:rgba(93,214,44,.13);border-color:rgba(93,214,44,.35);box-shadow:inset 0 1px 0 rgba(248,248,248,.08)}
+.nav a:focus-visible{outline:2px solid var(--g);outline-offset:1px}
+
+/* hero + watermark */
+.hero{position:relative}
+.wm{position:relative;margin:26px auto 0;max-width:100%;display:flex;flex-direction:column;align-items:center;pointer-events:none;user-select:none;z-index:0;width:max-content}
+.wm small{font:400 10px/1 Anton,Impact,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:rgba(248,248,248,.2);margin-bottom:6px}
+.wm span{font:400 clamp(60px,10vw,138px)/.86 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em;background:linear-gradient(180deg,rgba(236,248,230,.2) 0%,rgba(248,248,248,.08) 48%,rgba(248,248,248,0) 92%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* kepala */
+header{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;padding:18px 0 26px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:12px;background:var(--g);box-shadow:0 0 28px rgba(93,214,44,.35);transform:rotate(45deg)}
+.logo svg{transform:rotate(-45deg)}
+h1{margin:0;font-size:clamp(30px,4vw,44px);line-height:1.05;font-weight:800;letter-spacing:-.02em}
+.sub{margin:4px 0 0;color:var(--t2);font-size:15px}
+.legend{display:flex;gap:8px;flex-wrap:wrap}
+.lg{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 14px;border:1px solid var(--d1);border-radius:999px;background:rgba(15,15,15,.6);color:var(--t2);font-size:14px;transition:border-color .3s var(--ease),color .3s}
+.lg:hover,.lg.on{border-color:var(--g2);color:var(--t)}
+.lg.on{border-color:var(--g)}
+
+/* peta */
+.mapbox{position:relative;border:1px solid var(--d1);border-radius:20px;background:rgba(15,15,15,.55);backdrop-filter:blur(3px);padding:14px 14px 16px 8px}
+.map{position:relative;min-width:860px}
+.cols{position:absolute;top:0;bottom:0;left:var(--rail);right:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.col{margin:0 4px;border:1px solid var(--d1);border-radius:14px;background:rgba(32,32,32,.5);backdrop-filter:blur(8px);transition:opacity .4s var(--ease),filter .4s var(--ease),border-color .35s,box-shadow .35s,background .35s}
+.ch{display:block;width:calc(100% - 24px);margin:10px 12px 0;padding:6px 0 10px;text-align:center;border-bottom:1px solid var(--d1);border-radius:8px 8px 0 0;transition:border-color .35s}
+.ch b{display:block;font-size:17px;font-weight:700;color:var(--t);transition:color .35s}
+.ch i{display:block;font-size:12.5px;color:var(--t3);font-style:italic}
+.ch span{display:block;font-size:12px;color:var(--g);opacity:.85;margin-top:2px}
+.ch:hover b{color:var(--g)}
+.col.on{border-color:var(--g);background:rgba(51,116,24,.16);box-shadow:0 0 0 1px rgba(93,214,44,.25) inset,0 0 40px rgba(93,214,44,.12)}
+.col.on .ch{border-color:rgba(93,214,44,.4)}
+.col.on .ch b{color:var(--g)}
+.col.soft{border-color:var(--g2)}
+.groups{position:relative;padding-top:96px}
+.grp{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);margin-bottom:8px;transition:opacity .4s var(--ease),filter .4s}
+.cat{position:relative;display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--t3);transition:color .3s,opacity .4s}
+.cat span{writing-mode:vertical-rl;transform:rotate(180deg);font:600 10.5px/1 "JetBrains Mono",monospace;letter-spacing:.14em;white-space:nowrap}
+.cat::after{content:"";position:absolute;right:5px;top:3px;bottom:3px;width:6px;border:1px solid var(--t4);border-left:0;transition:border-color .3s}
+.cat:hover,.cat.on{color:var(--g)}
+.cat.on::after{border-color:var(--g)}
+.r{position:relative;height:var(--rh)}
+.it{position:absolute;inset:0;pointer-events:none;transition:opacity .4s var(--ease),filter .4s var(--ease)}
+
+/* garis moves data */
+.ln{position:absolute;top:50%;height:1.5px;margin-top:-.75px;color:rgba(248,248,248,.32);background:currentColor;transition:color .35s}
+.ln .s{position:absolute;top:-3px;width:7.5px;height:7.5px;border-radius:50%;background:currentColor}
+.ln .a{position:absolute;top:-5px;width:0;height:0;border:5.5px solid transparent}
+.ln.rt .s{left:-3px}.ln.rt .a{right:-3px;border-right:0;border-left:8px solid currentColor}
+.ln.lf .s{right:-3px}.ln.lf .a{left:-3px;border-left:0;border-right:8px solid currentColor}
+.ln .pk{position:absolute;top:-3.5px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--g);box-shadow:0 0 10px 3px rgba(93,214,44,.7);opacity:0}
+/* indikator read-only */
+.roi{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border:1.5px dashed rgba(248,248,248,.45);border-radius:50%;transition:border-color .35s,transform .6s}
+.roi::after{content:"";position:absolute;inset:3px;border-radius:50%;background:rgba(248,248,248,.45);transition:background .35s}
+.ln0{position:absolute;top:50%;width:11px;height:1.5px;margin-top:-.75px;background:rgba(248,248,248,.32)}
+
+/* pil command */
+.pl{position:absolute;top:50%;transform:translate(-50%,-50%);pointer-events:auto;display:flex;align-items:center;gap:7px;white-space:nowrap;padding:4px 11px;border:1px solid rgba(248,248,248,.14);border-radius:999px;background:var(--d0);font:500 12.5px/1.35 "JetBrains Mono",monospace;color:var(--t);transition:background .3s,border-color .3s,color .3s,box-shadow .3s,transform .3s var(--ease)}
+.ro .pl{transform:translateY(-50%)}
+.pl::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--g2);transition:background .3s}
+.pl::after{content:"";position:absolute;inset:-8px -2px}
+.pl:hover{border-color:var(--g2);box-shadow:0 0 0 3px rgba(51,116,24,.25)}
+.pl:hover::before{background:var(--g)}
+
+/* fokus & blur */
+.map.focus .col:not(.on):not(.soft){opacity:.38;filter:blur(1.4px)}
+.map.focus .it:not(.on){opacity:.15;filter:blur(1.4px)}
+.map.focus .cat:not(.on){opacity:.35}
+.it.on .ln{color:var(--g);background:repeating-linear-gradient(90deg,currentColor 0 7px,transparent 7px 12px);filter:drop-shadow(0 0 4px rgba(93,214,44,.6))}
+.it.on .ln.rt{animation:flowR .7s linear infinite}
+.it.on .ln.lf{animation:flowL .7s linear infinite}
+.it.on .ln .pk{opacity:1}
+.it.on .ln.rt .pk{animation:pkR 1.8s var(--ease) infinite}
+.it.on .ln.lf .pk{animation:pkL 1.8s var(--ease) infinite}
+.it.on .roi{border-color:var(--g);animation:spin 6s linear infinite}
+.it.on .roi::after{background:var(--g)}
+.it.on .ln0{background:var(--g)}
+.it.on .pl{border-color:var(--g);color:var(--g);box-shadow:0 0 18px rgba(93,214,44,.22)}
+.it.on .pl::before{background:var(--g)}
+.it.sel .pl{background:var(--g);color:var(--d0);font-weight:600}
+.it.sel .pl::before{background:var(--d0)}
+@keyframes flowR{to{background-position:12px 0}}
+@keyframes flowL{to{background-position:-12px 0}}
+@keyframes pkR{0%{left:0;opacity:0}15%{opacity:1}85%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes pkL{0%{left:100%;opacity:0}15%{opacity:1}85%{opacity:1}100%{left:0;opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* pop-up vertikal */
+#pop{position:fixed;z-index:50;width:min(460px,calc(100vw - 24px));overflow:auto;overscroll-behavior:contain;padding:18px 18px 16px;border:1px solid var(--g2);border-radius:16px;background:rgba(15,15,15,.94);backdrop-filter:blur(14px);box-shadow:0 0 0 1px rgba(93,214,44,.08),0 24px 60px rgba(0,0,0,.6),0 0 50px rgba(93,214,44,.08);opacity:0;transform:translateY(var(--off,0));transition:opacity .28s var(--ease),transform .34s var(--ease)}
+#pop[hidden]{display:none}
+#pop[data-dir=dn]{--off:-12px}
+#pop[data-dir=up]{--off:12px}
+#pop.show{opacity:1;transform:none}
+#pop.hov{pointer-events:none}
+#pop.pin{border-color:var(--g)}
+#pop.glide{transition:opacity .28s var(--ease),transform .34s var(--ease),top .22s var(--ease),left .22s var(--ease)}
+.caret{pointer-events:none}
+.caret.glide{transition:opacity .28s,top .22s var(--ease),left .22s var(--ease)}
+.caret{position:fixed;z-index:51;width:14px;height:14px;margin-left:-7px;background:var(--d0);border:1px solid var(--g2);transform:rotate(45deg);opacity:0;transition:opacity .28s}
+.caret.show{opacity:1}
+.caret[data-dir=dn]{border-right:0;border-bottom:0}
+.caret[data-dir=up]{border-left:0;border-top:0}
+.caret[hidden]{display:none}
+.ph{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.pt{font:700 20px/1.2 "JetBrains Mono",monospace;color:var(--g)}
+.pt.area{font-family:Manrope,sans-serif;font-size:22px;font-weight:800}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.bd{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:12.5px;border:1px solid var(--d1);background:var(--d1);color:var(--t2)}
+.bd.g{border-color:var(--g2);color:var(--g);background:rgba(51,116,24,.18)}
+.bd.dash{border-style:dashed;border-color:var(--t4)}
+.x{flex:none;width:44px;height:44px;margin:-10px -10px 0 0;border-radius:12px;font-size:22px;color:var(--t3);transition:color .2s,background .2s}
+.x:hover{color:var(--t);background:var(--d1)}
+.lead{margin:10px 0 12px;color:var(--t2);font-size:15px}
+ol.pts{list-style:none;margin:0;padding:0;counter-reset:n}
+ol.pts>li{position:relative;counter-increment:n;padding:10px 0 10px 40px;border-top:1px solid var(--d1)}
+ol.pts>li::before{content:counter(n);position:absolute;left:0;top:10px;width:27px;height:27px;display:grid;place-items:center;border-radius:8px;background:var(--d1);border:1px solid var(--g2);color:var(--g);font:700 13px/1 "JetBrains Mono",monospace}
+.pts h4{margin:2px 0 3px;font-size:13.5px;font-weight:700;color:var(--t)}
+.pts p{margin:0;color:var(--t2);font-size:14.5px}
+.pts code,.ex code,.sec code{padding:1px 5px;border-radius:5px;background:var(--d1);color:var(--t);font-size:.9em}
+.fx{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 7px}
+.fx span{padding:2px 8px;border-radius:6px;font-size:12px;border:1px solid var(--d1);color:var(--t3)}
+.fx span.c{border-color:var(--g);color:var(--d0);background:var(--g);font-weight:700}
+.ex{margin-top:8px;padding:12px 14px;border-radius:12px;background:var(--d1);border:1px solid rgba(51,116,24,.5)}
+.ex h5{margin:0 0 6px;font-size:13.5px;color:var(--g)}
+.ex ol{margin:0;padding-left:20px;color:var(--t2);font-size:14px}
+.ex li{margin:3px 0}
+.ex li::marker{color:var(--g);font-weight:700}
+.term{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:var(--d0);font:12.5px/1.55 "JetBrains Mono",monospace;color:var(--t2);white-space:pre;overflow-x:auto}
+.term .k{color:var(--g)}.term .m{color:var(--t3)}.term .w{color:var(--t)}
+
+/* bagian belajar */
+main{padding-bottom:60px}
+.sec{margin-top:56px}
+.sec h2{margin:0 0 6px;font-size:clamp(24px,3vw,32px);line-height:1.1;font-weight:800;letter-spacing:-.01em}
+.sec>p.d{margin:0 0 20px;color:var(--t2);max-width:68ch}
+.areas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.ar{display:flex;flex-direction:column;gap:6px;text-align:left;padding:16px;min-height:150px;border:1px solid var(--d1);border-radius:14px;background:rgba(32,32,32,.6);backdrop-filter:blur(8px);transition:border-color .3s,transform .3s var(--ease),background .3s}
+.ar:hover,.ar.on{border-color:var(--g);transform:translateY(-3px)}
+.ar b{font-size:17px}
+.ar em{font-style:normal;color:var(--g);font-weight:700;font-size:14px}
+.ar span{color:var(--t2);font-size:14px}
+.ar.ws{background:rgba(51,116,24,.22);border-color:var(--g2)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{padding:20px;border:1px solid var(--d1);border-radius:16px;background:rgba(15,15,15,.72);backdrop-filter:blur(8px)}
+.card h3{margin:0 0 4px;font-size:19px}
+.card .tag{display:inline-block;margin-bottom:10px;font:600 12.5px/1.6 "JetBrains Mono",monospace;color:var(--g)}
+.nl{margin:0;padding:0;list-style:none;counter-reset:n}
+.nl li{position:relative;counter-increment:n;padding:6px 0 6px 34px;color:var(--t2);font-size:15px}
+.nl li::before{content:counter(n);position:absolute;left:0;top:7px;width:23px;height:23px;display:grid;place-items:center;border-radius:7px;border:1px solid var(--g2);color:var(--g);font:700 12px/1 "JetBrains Mono",monospace}
+.nl b{color:var(--t)}
+.cmp{display:grid;gap:8px}
+.cr{display:grid;grid-template-columns:36px minmax(0,200px) minmax(0,1.1fr) minmax(0,1.4fr);align-items:center;gap:14px;padding:12px 16px;border:1px solid var(--d1);border-radius:14px;background:rgba(15,15,15,.72);backdrop-filter:blur(8px);text-align:left;transition:border-color .3s}
+.cr:hover{border-color:var(--g2)}
+.cr .no{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;border:1px solid var(--g2);color:var(--g);font:700 13px/1 "JetBrains Mono",monospace}
+.cr code{background:none;padding:0;color:var(--g);font-size:14px;font-weight:600}
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.strip i{height:26px;border-radius:5px;background:var(--d1);font:600 10.5px/26px Manrope,sans-serif;font-style:normal;text-align:center;color:var(--t4);overflow:hidden;white-space:nowrap}
+.strip i.h{background:var(--g2);color:var(--t);box-shadow:inset 0 0 0 1px var(--g)}
+.cr span{color:var(--t2);font-size:14.5px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.st{padding:16px;border:1px solid var(--d1);border-radius:14px;background:rgba(15,15,15,.72);backdrop-filter:blur(8px)}
+.st .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--g);color:var(--d0);font:700 13px/1 "JetBrains Mono",monospace}
+.st h4{margin:10px 0 8px;font-size:15px}
+.vs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:10px}
+.vs div{padding:6px 4px;border-radius:7px;background:var(--d1);text-align:center;font-size:11px;color:var(--t3)}
+.vs div b{display:block;font:700 15px/1.3 "JetBrains Mono",monospace;color:var(--t)}
+.vs div.n b{color:var(--g)}
+.st p{margin:0;color:var(--t2);font-size:14px}
+@media(max-width:900px){.areas{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.two,.steps{grid-template-columns:minmax(0,1fr)}.areas{grid-template-columns:minmax(0,1fr)}.cr{grid-template-columns:32px minmax(0,1fr)}.cr .strip,.cr span{grid-column:2}.wrap{padding:0 14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="navw">
+  <nav class="nav" aria-label="Navigasi">
+    <a class="nl0" href="#top" aria-label="Kembali ke atas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5DD62C" stroke-width="2.2" stroke-linecap="round"><circle cx="7" cy="5" r="2.2"/><circle cx="7" cy="19" r="2.2"/><circle cx="17" cy="9" r="2.2"/><path d="M7 7.2v9.6M17 11.2c0 3-4 3.6-8.6 6"/></svg></a>
+    <div class="lk">
+      <a href="#map">Map</a>
+      <a href="#areas">Areas</a>
+      <a href="#inspect">Inspect</a>
+      <a href="#faq">Most Asked Questions</a>
+    </div>
+  </nav>
+</div>
+
+<div class="top">
+<div class="fxbg" aria-hidden="true">
+  <div class="glow"></div>
+  <svg class="circ lft" viewBox="0 0 360 240">
+    <defs><linearGradient id="neonL" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="170" y2="170"><stop offset="0" stop-color="#F8F8F8" stop-opacity=".85"/><stop offset=".45" stop-color="#5DD62C"/><stop offset="1" stop-color="#5DD62C" stop-opacity="0"/></linearGradient></defs>
+    <path class="b" d="M0 28 L78 104"/>
+    <path class="b" d="M0 92 L66 158 Q72 164 80 164 L214 164"/>
+    <path class="sh" stroke="url(#neonL)" d="M0 28 L78 104"/>
+    <path class="sh" stroke="url(#neonL)" d="M0 92 L66 158 Q72 164 80 164 L170 164"/>
+    <path class="pu" d="M0 28 L78 104"/>
+    <path class="pu d2" d="M0 92 L66 158 Q72 164 80 164 L214 164"/>
+    <circle class="n" cx="82" cy="108" r="4.5"/>
+    <circle class="n" cx="220" cy="164" r="4.5"/>
+  </svg>
+  <svg class="circ rgt" viewBox="0 0 360 240">
+    <defs><linearGradient id="neonR" gradientUnits="userSpaceOnUse" x1="360" y1="240" x2="210" y2="90"><stop offset="0" stop-color="#F8F8F8" stop-opacity=".85"/><stop offset=".45" stop-color="#5DD62C"/><stop offset="1" stop-color="#5DD62C" stop-opacity="0"/></linearGradient></defs>
+    <path class="b" d="M126 96 L276 96 L360 180"/>
+    <path class="b" d="M162 132 L250 132 L360 242"/>
+    <path class="sh" stroke="url(#neonR)" d="M230 96 L276 96 L360 180"/>
+    <path class="sh" stroke="url(#neonR)" d="M210 132 L250 132 L360 242"/>
+    <path class="pu d3" d="M126 96 L276 96 L360 180"/>
+    <path class="pu" d="M162 132 L250 132 L360 242"/>
+    <circle class="n" cx="120" cy="96" r="4.5"/>
+    <circle class="n" cx="156" cy="132" r="4.5"/>
+  </svg>
+</div>
+<div class="wrap">
+<div class="hero" id="top">
+  <div class="wm" aria-hidden="true"><small>made by</small><span>Dominic</span></div>
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="2.4" stroke-linecap="round"><circle cx="7" cy="5" r="2.2"/><circle cx="7" cy="19" r="2.2"/><circle cx="17" cy="9" r="2.2"/><path d="M7 7.2v9.6M17 11.2c0 3-4 3.6-8.6 6"/></svg></div>
+      <h1>Gitmaxxing</h1>
+    </div>
+    <div class="legend">
+      <button class="lg" id="lgMove" data-l="move"><svg width="34" height="10" viewBox="0 0 34 10" aria-hidden="true"><path d="M1 5h26" stroke="currentColor" stroke-width="1.6"/><path d="M26 1l7 4-7 4z" fill="currentColor"/></svg>moves data</button>
+      <button class="lg" id="lgRo" data-l="ro"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2.2 2"/><circle cx="7" cy="7" r="2" fill="currentColor"/></svg>read-only</button>
+    </div>
+  </header>
+</div>
+</div>
+</div>
+
+<div class="wrap">
+<div class="mapbox" id="map">
+  <div class="scroll" id="sc">
+    <div class="map" id="mp">
+      <div class="cols" id="cols"></div>
+      <div class="groups" id="groups"></div>
+    </div>
+  </div>
+</div>
+
+<main>
+  <section class="sec" id="areas">
+    <h2>Lima area, lima analogi</h2>
+    <div class="areas" id="areaGrid"></div>
+  </section>
+
+  <section class="sec" id="inspect">
+    <h2>INSPECT</h2>
+    <div class="cmp" id="cmp"></div>
+  </section>
+
+  <div id="faq">
+  <section class="sec">
+    <h2>Changes not staged vs Untracked files</h2>
+    <p class="d">Dua bagian ini sama-sama berwarna merah di <code>git status</code>, tapi artinya beda. Kuncinya: apakah Git sudah pernah mengenal file itu.</p>
+    <div class="two">
+      <div class="card">
+        <h3>Changes not staged for commit</h3>
+        <span class="tag">file lama yang diubah</span>
+        <ol class="nl">
+          <li><b>Arti:</b> file ini sudah pernah dilacak Git (pernah di-add/di-commit), lalu kamu edit atau hapus di Workspace dan belum di-add lagi.</li>
+          <li><b>Contoh:</b> <code>index.html</code> sudah ada di commit kemarin, hari ini kamu ganti judulnya.</li>
+          <li><b>Ikut <code>git add -u</code> dan <code>git commit -a</code>?</b> Ya, karena Git sudah kenal filenya.</li>
+          <li><b>Langkah:</b> <code>git add index.html</code> untuk menyiapkan, atau <code>git restore index.html</code> untuk membuang editan.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>Untracked files</h3>
+        <span class="tag">file baru yang belum dikenal</span>
+        <ol class="nl">
+          <li><b>Arti:</b> file baru yang belum pernah di-add atau di-commit sama sekali. Git cuma tahu "ada file asing di sini".</li>
+          <li><b>Contoh:</b> kamu baru membuat <code>catatan.txt</code>.</li>
+          <li><b>Ikut <code>git add -u</code> dan <code>git commit -a</code>?</b> Tidak. Keduanya melewati file baru.</li>
+          <li><b>Langkah:</b> <code>git add catatan.txt</code> supaya mulai dilacak, atau tulis namanya di file <code>.gitignore</code> kalau memang tidak mau dilacak.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>Kenapa ada Staging?</h2>
+    <p class="d">Staging memberimu kesempatan memilah. Tidak semua yang ada di meja harus ikut masuk arsip.</p>
+    <div class="two">
+      <div class="card">
+        <h3>Manfaat keranjang</h3>
+        <span class="tag">git add file-tertentu</span>
+        <ol class="nl">
+          <li><b>Memisahkan perubahan:</b> kode fitur yang sudah jadi masuk keranjang, sementara coretan, draf, atau <code>console.log</code> untuk debugging tetap di meja.</li>
+          <li><b>Commit kecil dan rapi:</b> satu commit untuk satu urusan, misalnya "perbaiki tombol login", terpisah dari "ubah warna header".</li>
+          <li><b>Mencegah file sampah ikut:</b> file log, file rahasia, atau file besar tidak akan masuk selama tidak kamu add.</li>
+          <li><b>Cek sebelum kirim:</b> <code>git diff --staged</code> menunjukkan persis apa yang akan masuk commit.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>Arti "-u" di git add -u</h3>
+        <span class="tag">-u = update</span>
+        <ol class="nl">
+          <li><b>File A</b> (sudah dilacak) isinya "A", kamu ubah jadi "AB": ikut masuk Staging.</li>
+          <li><b>File B</b> (sudah dilacak) kamu hapus: penghapusannya ikut masuk Staging.</li>
+          <li><b>File C</b> (baru dibuat, untracked): diabaikan, tetap ada di Untracked files.</li>
+          <li>Kalau mau semuanya masuk, termasuk file C, pakai <code>git add .</code> atau <code>git add -A</code>.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>Satu file, dua versi</h2>
+    <p class="d">Staging menyimpan versi file pada saat kamu menjalankan <code>git add</code>, bukan versi terbaru di editor. Ikuti file <code>app.js</code> ini dari langkah 1 sampai 4.</p>
+    <div class="steps" id="steps"></div>
+  </section>
+  </div>
+</main>
+</div>
+
+<div id="pop" role="dialog" aria-labelledby="popT" hidden></div>
+<div class="caret" id="caret" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+
+/* ---------- data: 5 area (T=Stash, W, S, L, R) ---------- */
+const KEYS=['T','W','S','L','R'];
+const AREAS=[
+ {n:'Stash',s:'set aside',a:'laci meja',one:'Tempat menitip draf yang belum beres.',
+  p:['Tempat menyimpan sementara perubahan yang belum selesai (dari Workspace dan Staging) supaya Workspace kembali bersih. Setiap simpanan disebut satu "stash".',
+     'Laci meja. Draf setengah jadi kamu masukkan ke laci karena harus mengerjakan hal lain yang mendesak, lalu nanti dikeluarkan lagi.',
+     'Bukan tempat mengedit. Isinya hanya bisa dikeluarkan kembali ke Workspace lewat <code>git stash pop</code> atau <code>git stash apply</code>. Stash hanya ada di laptopmu dan tidak ikut ter-push ke GitHub.',
+     'Lupa pernah menyimpan stash, lalu mengira pekerjaannya hilang. Cek isinya dengan <code>git stash list</code>. File baru (untracked) juga tidak ikut masuk laci kecuali pakai <code>git stash -u</code>.']},
+ {n:'Workspace',s:'your files',a:'meja kerja',one:'Satu-satunya tempat kamu mengedit file.',
+  p:['Folder proyek yang kamu buka di editor (VS Code, Notepad, dan lainnya). Inilah satu-satunya tempat file benar-benar diedit langsung. Area lain hanya menyimpan salinan atau riwayat.',
+     'Meja kerja. Kertas yang sedang kamu tulis dan coret-coret ada di sini. Laci, keranjang, dan lemari cuma tempat menyimpan.',
+     'Berubah setiap kali kamu mengetik lalu menyimpan file. Beberapa command juga menulis ke sini dengan menyalin atau menarik data dari area lain: <code>git restore</code>, <code>git reset --hard</code>, <code>git switch</code>, <code>git merge</code>, <code>git pull</code>, <code>git stash pop</code>, dan lainnya.',
+     'Git hanya melihat file yang sudah di-save di editor. Hati-hati juga: command yang menulis ke Workspace bisa menimpa editan yang belum di-commit.']},
+ {n:'Staging',s:'next commit',a:'keranjang',one:'Pilihan perubahan untuk commit berikutnya.',
+  p:['Daftar perubahan yang akan masuk ke commit berikutnya. Nama resminya "index" atau "staging area".',
+     'Keranjang penyimpanan. Kamu memilih kertas mana yang mau diarsipkan; yang tidak dimasukkan ke keranjang tetap tinggal di meja.',
+     'Bukan tempat mengedit langsung. Isinya diatur lewat command: <code>git add</code>, <code>git rm</code>, <code>git mv</code>, <code>git restore --staged</code>, <code>git reset</code>. Saat <code>git commit</code>, isi keranjang inilah yang diarsipkan.',
+     'Mengira editan setelah <code>git add</code> otomatis ikut. Tidak! Keranjang menyimpan versi saat kamu add. Kalau file diedit lagi, satu file bisa punya dua versi berbeda: satu di Staging, satu di Workspace. Lihat bagian "Satu file, dua versi" di bawah peta.']},
+ {n:'Local Repo',s:'your history',a:'lemari arsip',one:'Riwayat commit yang tersimpan di laptop.',
+  p:['Folder tersembunyi <code>.git</code> di laptopmu yang menyimpan seluruh riwayat commit dan semua branch.',
+     'Lemari arsip di laptop. Setiap commit adalah satu map berlabel yang tersusun rapi berurutan waktu.',
+     'Bukan tempat mengedit. Bertambah lewat <code>git commit</code>, <code>git merge</code>, <code>git fetch</code>; dibaca lewat <code>git log</code>. Isinya bisa disalin ke Workspace, misalnya dengan <code>git switch</code> atau <code>git reset --hard</code>.',
+     'Commit belum berarti aman di internet. Selama belum <code>git push</code>, commit hanya ada di laptopmu. Kalau laptop rusak, commit itu ikut hilang.']},
+ {n:'Remote Repo',s:'on GitHub',a:'GitHub',one:'Repository di cloud untuk sinkron dan kolaborasi.',
+  p:['Salinan repository di server internet (GitHub, GitLab, dan sejenisnya) untuk cadangan, berbagi, dan kerja bareng tim.',
+     'Lemari arsip bersama di cloud. Kamu dan teman satu tim sama-sama menaruh dan mengambil arsip dari sini.',
+     'Tidak diedit langsung dari laptop. Diubah lewat <code>git push</code>; dibaca atau diunduh lewat <code>git fetch</code>, <code>git pull</code>, dan <code>git clone</code>.',
+     'Mengira perubahan teman otomatis muncul di laptop. Harus <code>git fetch</code> atau <code>git pull</code> dulu. Push juga ditolak kalau GitHub punya commit baru yang belum kamu tarik.']}
+];
+
+/* ---------- data: kategori ---------- */
+const CATS=[
+ {k:'inspect',n:'INSPECT',p:['Kumpulan command untuk melihat kondisi Git tanpa mengubah apa pun: <code>git status</code>, <code>git diff</code>, <code>git diff --staged</code>, <code>git log</code>.','Seperti berkeliling melihat meja, keranjang, dan lemari tanpa menyentuh satu kertas pun.','Semuanya read-only (lingkaran putus-putus). Tidak ada area yang berubah.','<code>git status</code> dan <code>git diff</code> menjawab "sekarang", sedangkan <code>git log</code> menjawab "masa lalu". <code>git diff</code> dan <code>git diff --staged</code> membandingkan pasangan area yang berbeda.']},
+ {k:'stage',n:'STAGE',p:['Command untuk memasukkan perubahan dari Workspace ke Staging: <code>git add</code>, <code>git add -u</code>, <code>git rm</code>, <code>git mv</code>.','Memilih kertas di meja lalu memasukkannya ke keranjang.','Semua garis mengalir dari Workspace ke Staging. Staging berubah; Local Repo belum tersentuh.','Masuk keranjang belum berarti tersimpan permanen. Itu baru terjadi saat <code>git commit</code>.']},
+ {k:'commit',n:'COMMIT',p:['Command untuk membuat snapshot permanen di Local Repo: <code>git commit</code> dan <code>git commit -a</code>.','Mengikat isi keranjang menjadi satu map, memberi label, lalu menyimpannya di lemari arsip.','Mengubah Local Repo (riwayat bertambah). Remote Repo belum berubah.','Commit masih di laptop. Butuh <code>git push</code> supaya ada di GitHub.']},
+ {k:'undo',n:'UNDO & BRANCH',p:['Command untuk membatalkan perubahan, pindah branch, dan menggabungkan riwayat: restore, reset, revert, switch, merge, rebase, cherry-pick.','Mengambil arsip lama dari lemari lalu menata ulang meja kerja sesuai arsip itu.','Kebanyakan garis mengalir dari Local Repo ke Workspace, jadi file di editormu bisa berubah atau tertimpa.','Beberapa command (<code>git reset --hard</code>, <code>git restore</code>) membuang editan yang belum di-commit tanpa bisa dikembalikan. Cek <code>git status</code> dulu.']},
+ {k:'sync',n:'SYNC',p:['Command untuk sinkronisasi dengan Remote Repo: <code>git fetch</code>, <code>git push</code>, <code>git pull</code>, <code>git clone</code>.','Bolak-balik antara lemari arsip di laptop dan lemari bersama di GitHub.','Push mengubah Remote Repo. Fetch mengubah Local Repo saja. Pull dan clone sampai mengubah Workspace.','Push hanya mengirim commit; editan yang belum di-commit tidak ikut ke GitHub.']},
+ {k:'stash',n:'STASH',p:['Command untuk menitipkan dan mengambil kembali pekerjaan yang belum selesai: <code>git stash</code>, <code>git stash pop</code>, <code>git stash apply</code>.','Memasukkan draf ke laci meja, lalu mengeluarkannya lagi nanti.','Data bolak-balik antara Workspace dan Stash.','Stash hanya ada di laptopmu dan bisa menumpuk. Cek dengan <code>git stash list</code>.']}
+];
+
+/* ---------- data: command ---------- */
+/* f=asal, t=tujuan, ro=kolom read-only, fx=area yang berubah, r=baris dalam grup */
+const CMDS=[
+ {c:'git status',g:'inspect',r:0,ro:1,fx:'',d:'Melihat kondisi kerja saat ini. Tidak ada yang berpindah, cuma melihat-lihat.',
+  p:['Menampilkan peta kondisi kerja sekarang dengan membandingkan Workspace, Staging, dan commit terakhir di Local Repo. Hasilnya: branch aktif dan file mana berada di bagian mana.',
+     'Seperti melirik meja, keranjang, dan map arsip terakhir lalu bilang: "ini sudah di keranjang, ini masih berantakan di meja, ini kertas baru yang belum pernah diarsip."',
+     'Read-only. Workspace, Staging, Local Repo, dan Remote Repo tidak berubah sama sekali.',
+     '<code>git status</code> bukan riwayat; riwayat ada di <code>git log</code>. Status juga tidak mengecek GitHub langsung: kalimat "up to date with origin/main" hanya berdasarkan <code>git fetch</code> terakhir.'],
+  ex:{h:'Cara membaca hasil git status',li:['<b>On branch main</b>: branch yang sedang aktif.','<b>Changes to be committed</b>: sudah di Staging dan siap di-commit (biasanya hijau). Ini selisih Staging dengan commit terakhir.','<b>Changes not staged for commit</b>: file yang <i>sudah pernah dilacak</i> Git lalu diedit atau dihapus di Workspace, tapi belum di-add (merah).','<b>Untracked files</b>: file <i>baru</i> yang belum pernah di-add atau di-commit sama sekali.'],
+   term:'<span class="w">On branch main</span>\n<span class="w">Changes to be committed:</span>\n  <span class="k">modified:   style.css</span>\n<span class="w">Changes not staged for commit:</span>\n  <span class="m">modified:   index.html</span>\n<span class="w">Untracked files:</span>\n  <span class="m">catatan.txt</span>'}},
+ {c:'git diff --staged',g:'inspect',r:0,ro:2,fx:'',d:'Melihat detail baris yang sudah masuk Staging dan siap di-commit.',
+  p:['Membandingkan Staging dengan commit terakhir di Local Repo. Hasilnya adalah isi persis commit berikutnya, baris per baris.',
+     'Memeriksa isi keranjang sebelum dibawa ke lemari arsip: "apa saja yang akan kuarsipkan?"',
+     'Read-only. Tidak ada area yang berubah.',
+     'Editan yang belum di-add tidak muncul di sini (itu tugas <code>git diff</code>). Nama lainnya <code>git diff --cached</code>, artinya sama.']},
+ {c:'git log',g:'inspect',r:0,ro:3,fx:'',d:'Melihat riwayat commit masa lalu di Local Repo.',
+  p:['Menampilkan daftar commit di branch aktif: kode hash, penulis, tanggal, dan pesan commit, dari yang terbaru.',
+     'Membuka buku catatan lemari arsip: map mana dibuat kapan, oleh siapa, dan untuk apa.',
+     'Read-only. Tidak ada area yang berubah.',
+     'Log hanya berisi masa lalu yang sudah di-commit, bukan kondisi kerja saat ini. Editan yang belum di-commit tidak akan muncul. Tekan <code>q</code> untuk keluar dari tampilan log yang panjang.']},
+ {c:'git diff',g:'inspect',r:1,ro:1,fx:'',d:'Melihat detail baris yang berubah di Workspace tapi belum masuk Staging.',
+  p:['Membandingkan Workspace dengan Staging, lalu menampilkan baris yang ditambah (+) dan dihapus (-).',
+     'Membandingkan kertas di meja dengan versi yang ada di keranjang: "coretan mana yang belum kumasukkan ke keranjang?"',
+     'Read-only. Tidak ada area yang berubah.',
+     'Hasilnya kosong setelah <code>git add</code> kalau belum ada editan baru di Workspace. Itu bukan berarti perubahanmu hilang: perubahannya sudah pindah ke Staging, lihat dengan <code>git diff --staged</code>. File untracked juga tidak muncul di sini.']},
+ {c:'git add',g:'stage',f:1,t:2,fx:'S',d:'Menyalin file yang diedit ke Staging, siap di-commit. Belum permanen.',
+  p:['Menyalin versi terkini file dari Workspace ke Staging. Bisa satu file (<code>git add index.html</code>) atau semuanya (<code>git add .</code>).',
+     'Memasukkan kertas yang sudah beres ke keranjang. Kertas aslinya tetap ada di meja.',
+     'Mengubah Staging. Workspace tetap sama, Local Repo dan Remote Repo belum tersentuh.',
+     'Add bukan menyimpan permanen, belum ada commit. Kalau file diedit lagi setelah add, versi baru itu belum masuk keranjang.'],
+  ex:{h:'Satu file, dua versi',li:['Edit <code>app.js</code> jadi versi 2, lalu <code>git add app.js</code>. Staging = v2.','Edit lagi jadi versi 3 tanpa add. Workspace = v3, Staging tetap v2.','<code>git status</code> menampilkan <code>app.js</code> di dua bagian sekaligus: "to be committed" (v2) dan "not staged" (v3).','<code>git commit</code> sekarang menyimpan v2. Mau v3 ikut? Jalankan <code>git add app.js</code> lagi.']}},
+ {c:'git add -u',g:'stage',f:1,t:2,fx:'S',d:'Seperti add, tapi hanya untuk file yang sudah dilacak Git. File baru dilewati.',
+  p:['"-u" artinya <b>update</b>: hanya memasukkan perubahan dan penghapusan file yang sudah dilacak Git ke Staging. File baru (untracked) diabaikan.',
+     'Merapikan keranjang hanya untuk kertas yang sudah terdaftar di arsip. Kertas baru yang belum pernah didaftarkan dibiarkan di meja.',
+     'Mengubah Staging saja. Workspace, Local Repo, dan Remote Repo tetap.',
+     'File baru tidak ikut! Untuk file baru, jalankan <code>git add namafile</code> dulu.'],
+  ex:{h:'Contoh: A, B, dan C',li:['File A (dilacak) isinya "A" diubah jadi "AB": ikut masuk Staging.','File B (dilacak) dihapus: penghapusannya ikut masuk Staging.','File C (baru, untracked): diabaikan, tetap di Untracked files.','Bandingkan: <code>git add .</code> atau <code>git add -A</code> memasukkan ketiganya.']}},
+ {c:'git rm',g:'stage',f:1,t:2,fx:'WS',d:'Menghapus file dari Workspace dan mencatat penghapusannya di Staging sekaligus.',
+  p:['Menghapus file dari Workspace dan langsung mencatat penghapusan itu di Staging, dalam satu langkah.',
+     'Membuang kertas dari meja dan sekaligus menaruh catatan "kertas ini dibuang" di keranjang.',
+     'Mengubah Workspace (file hilang) dan Staging.',
+     'Kalau cuma mau Git berhenti melacak tapi file tetap ada di laptop, pakai <code>git rm --cached namafile</code>. Menghapus lewat File Explorer juga bisa, tapi hasilnya muncul sebagai "deleted" di Changes not staged sampai kamu add.']},
+ {c:'git mv',g:'stage',f:1,t:2,fx:'WS',d:'Mengganti nama atau memindah file dan mencatatnya di Staging sekaligus.',
+  p:['Mengganti nama atau memindahkan file di Workspace, lalu mencatat perubahan nama itu di Staging dalam satu langkah.',
+     'Mengganti label sebuah kertas lalu langsung melapor ke keranjang.',
+     'Mengubah Workspace dan Staging.',
+     'Rename lewat File Explorer terlihat seperti "file lama dihapus + file baru untracked" sampai keduanya di-add. <code>git mv</code> melakukan dua langkah itu sekaligus.']},
+ {c:'git commit',g:'commit',f:2,t:3,fx:'L',d:'Menyimpan isi Staging sebagai snapshot permanen di Local Repo.',
+  p:['Mengambil isi Staging dan menyimpannya sebagai snapshot permanen (commit) di Local Repo, lengkap dengan pesan. Contoh: <code>git commit -m "perbaiki tombol login"</code>.',
+     'Isi keranjang dimasukkan ke satu map, diberi label, lalu disimpan di lemari arsip.',
+     'Mengubah Local Repo (riwayat bertambah satu). Workspace dan Staging tidak berubah. Remote Repo belum tersentuh.',
+     'Hanya isi Staging yang masuk; editan di Workspace yang belum di-add tertinggal. Commit juga belum ada di GitHub sebelum <code>git push</code>.']},
+ {c:'git commit -a',g:'commit',f:1,t:3,fx:'SL',d:'Jalan pintas: add semua file terlacak lalu commit dalam satu langkah.',
+  p:['Otomatis memasukkan semua perubahan file yang sudah dilacak ke Staging, lalu langsung commit.',
+     'Menyapu semua kertas lama yang dicoret di meja langsung ke map arsip, tanpa memilah dulu di keranjang.',
+     'Mengubah Staging dan Local Repo. Garisnya melompati Staging karena prosesnya terjadi sekaligus.',
+     'File baru (untracked) tidak ikut, sama seperti <code>git add -u</code>. Kamu juga kehilangan kesempatan memilah perubahan.']},
+ {c:'git restore',g:'undo',f:2,t:1,fx:'W',d:'Menimpa file di Workspace dengan versi Staging, membuang editan yang belum di-add.',
+  p:['Menimpa file di Workspace dengan versi dari Staging, sehingga editan yang belum di-add dibuang.',
+     'Membuang coretan di meja lalu menyalin ulang kertas dari keranjang.',
+     'Mengubah Workspace. Staging tetap. Kebalikannya, <code>git restore --staged namafile</code>, mengeluarkan file dari Staging tanpa menyentuh Workspace.',
+     'Editan yang dibuang tidak bisa dikembalikan karena belum pernah tersimpan di Git.']},
+ {c:'git reset',g:'undo',f:3,t:2,fx:'SL',d:'Menyamakan Staging dengan sebuah commit. File di Workspace tetap aman.',
+  p:['Menyamakan isi Staging dengan sebuah commit (bawaannya commit terakhir). Kalau diberi target commit lain, penunjuk branch ikut mundur ke sana. File di Workspace tidak disentuh.',
+     'Mengosongkan keranjang lalu mengisinya lagi sesuai map arsip; kertas di meja tetap aman.',
+     'Mengubah Staging, dan penunjuk branch di Local Repo kalau targetnya commit lain. Workspace aman.',
+     '<code>git reset HEAD~1</code> "membatalkan" commit terakhir, tapi isi perubahannya tetap ada di Workspace. Jangan reset commit yang sudah di-push ke branch yang dipakai bersama.']},
+ {c:'git reset --hard',g:'undo',f:3,t:1,fx:'WSL',d:'Mengembalikan Staging dan Workspace persis seperti sebuah commit. Tidak ada undo.',
+  p:['Menyamakan Staging <b>dan</b> Workspace persis dengan sebuah commit. Semua perubahan yang belum di-commit dibuang.',
+     'Meja dan keranjang dikosongkan lalu diisi ulang persis dari map arsip. Semua coretanmu masuk tong sampah.',
+     'Mengubah Workspace, Staging, dan penunjuk branch di Local Repo.',
+     'Tidak ada undo untuk editan yang belum di-commit. Cek <code>git status</code> dulu, atau amankan dengan <code>git stash</code>.']},
+ {c:'git revert',g:'undo',f:3,t:1,fx:'WSL',d:'Membuat commit baru yang membatalkan commit lama tanpa menulis ulang riwayat.',
+  p:['Membuat commit baru yang membalik efek sebuah commit lama. Riwayat lama tetap utuh.',
+     'Map lama tidak dirobek. Kamu menambah map baru berisi "batalkan isi map nomor X".',
+     'Menambah commit di Local Repo dan mengubah file di Workspace sesuai pembalikan.',
+     'Revert berbeda dengan reset. Revert aman untuk branch yang sudah di-push karena riwayat tidak ditulis ulang. Kadang muncul conflict yang perlu kamu selesaikan.']},
+ {c:'git switch',g:'undo',f:3,t:1,fx:'WS',d:'Pindah ke branch lain; isi Workspace diganti sesuai branch itu.',
+  p:['Pindah ke branch lain. Isi Workspace dan Staging diganti dengan isi commit terakhir branch tujuan. Contoh: <code>git switch main</code>.',
+     'Ganti proyek di meja: tumpukan kertas branch lama disimpan, kertas branch lain dikeluarkan dari lemari.',
+     'Mengubah Workspace dan Staging. Penunjuk branch aktif (HEAD) ikut pindah.',
+     'Git menolak pindah kalau editanmu yang belum di-commit akan tertimpa. Commit atau stash dulu. Command lamanya: <code>git checkout</code>.']},
+ {c:'git switch -c',g:'undo',f:3,t:1,fx:'L',d:'Membuat branch baru lalu langsung pindah ke sana.',
+  p:['Membuat branch baru dari posisi sekarang lalu langsung pindah ke branch itu. Contoh: <code>git switch -c fitur-login</code>.',
+     'Membuat rak baru di lemari untuk eksperimen, lalu bekerja dari rak itu.',
+     'Menambah branch di Local Repo dan memindah HEAD. File di Workspace tidak berubah karena mulai dari commit yang sama; editan yang belum di-commit ikut terbawa.',
+     'Branch baru belum ada di GitHub sampai kamu menjalankan <code>git push -u origin fitur-login</code>.']},
+ {c:'git merge',g:'undo',f:3,t:1,fx:'WSL',d:'Menggabungkan branch lain ke branch aktif.',
+  p:['Menggabungkan riwayat branch lain ke branch aktif. Hasilnya muncul di Workspace, dan bisa membuat satu merge commit baru.',
+     'Menyatukan dua tumpukan arsip dari dua rak menjadi satu.',
+     'Mengubah Local Repo (riwayat maju atau bertambah merge commit), Staging, dan Workspace.',
+     'Conflict muncul kalau baris yang sama diubah di kedua branch. Git berhenti dan menandai filenya; kamu edit, <code>git add</code>, lalu <code>git commit</code>.']},
+ {c:'git rebase',g:'undo',f:3,t:1,fx:'WSL',d:'Memindahkan commit-commitmu ke atas ujung branch lain.',
+  p:['Memindahkan commit-commit di branch-mu supaya seolah dibuat di atas ujung branch lain. Riwayat jadi satu garis lurus.',
+     'Mencabut map-map arsipmu lalu menyusunnya ulang di belakang tumpukan terbaru.',
+     'Menulis ulang commit di Local Repo (kode hash baru) dan mengubah Workspace.',
+     'Jangan rebase commit yang sudah dipakai orang lain di branch bersama. Setelah rebase, push biasa akan ditolak dan butuh <code>--force</code>.']},
+ {c:'git cherry-pick',g:'undo',f:3,t:1,fx:'WSL',d:'Menyalin satu commit tertentu ke branch aktif.',
+  p:['Menyalin satu commit tertentu dari branch lain ke branch aktif sebagai commit baru.',
+     'Memfotokopi satu map spesifik dari rak lain dan menaruhnya di rakmu.',
+     'Menambah commit di Local Repo dan mengubah Workspace.',
+     'Hasil cherry-pick punya kode hash berbeda dari aslinya, jadi saat branch digabung nanti bisa terlihat dobel atau memicu conflict.']},
+ {c:'git fetch',g:'sync',f:4,t:3,fx:'L',d:'Mengunduh commit terbaru dari GitHub tanpa menyentuh file kerja.',
+  p:['Mengunduh commit dan branch terbaru dari Remote Repo ke Local Repo (sebagai <code>origin/main</code> dan sejenisnya) tanpa menyentuh Workspace.',
+     'Mengecek lemari bersama di cloud dan membawa pulang salinannya ke lemari laptop, tapi belum dibuka di meja.',
+     'Mengubah Local Repo (branch salinan remote). Workspace dan Staging aman.',
+     'Setelah fetch, file di editor tidak berubah. Itu normal. Butuh <code>git merge</code> atau <code>git pull</code> untuk menggabungkannya.']},
+ {c:'git push',g:'sync',f:3,t:4,fx:'R',d:'Mengunggah commit dari Local Repo ke GitHub.',
+  p:['Mengunggah commit dari Local Repo ke Remote Repo.',
+     'Mengirim map arsip dari lemari laptop ke lemari bersama di GitHub.',
+     'Mengubah Remote Repo. Area di laptop tidak berubah.',
+     'Hanya commit yang terkirim; editan yang belum di-commit tidak ikut. Push ditolak (rejected) kalau GitHub punya commit baru yang belum kamu tarik: jalankan <code>git pull</code> dulu.']},
+ {c:'git pull',g:'sync',f:4,t:1,fx:'WSL',d:'Fetch lalu merge: ambil perubahan dari GitHub dan langsung gabungkan.',
+  p:['Gabungan <code>git fetch</code> + <code>git merge</code> (atau rebase): mengambil perubahan dari Remote lalu langsung menggabungkannya ke branch aktif dan Workspace.',
+     'Mengambil arsip terbaru dari cloud dan langsung menatanya di meja kerja.',
+     'Mengubah Local Repo, Staging, dan Workspace.',
+     'Bisa muncul merge conflict. Commit atau stash editanmu dulu sebelum pull.']},
+ {c:'git clone',g:'sync',f:4,t:1,fx:'WSL',d:'Menyalin seluruh repository dari GitHub ke folder baru.',
+  p:['Menyalin seluruh repository dari Remote ke folder baru, sekaligus membuat Local Repo dan Workspace.',
+     'Memfotokopi seluruh lemari bersama dan menata meja kerjamu dari awal.',
+     'Membuat Local Repo, Staging, dan Workspace baru. Remote Repo tidak berubah.',
+     'Clone cukup sekali di awal. Untuk update berikutnya pakai <code>git pull</code>, bukan clone ulang.']},
+ {c:'git stash',g:'stash',f:1,t:0,fx:'TWS',d:'Menitipkan editan yang belum beres ke laci, meja jadi bersih.',
+  p:['Menyimpan editan yang belum di-commit (dari Workspace dan Staging) ke Stash, lalu membersihkan Workspace kembali ke commit terakhir.',
+     'Draf setengah jadi dimasukkan ke laci, meja jadi bersih untuk tugas lain.',
+     'Mengubah Stash (bertambah), Workspace, dan Staging (kembali bersih).',
+     'File baru (untracked) tidak ikut kecuali pakai <code>git stash -u</code>.']},
+ {c:'git stash pop',g:'stash',f:0,t:1,fx:'TW',d:'Mengeluarkan stash terbaru ke Workspace lalu menghapusnya dari laci.',
+  p:['Mengembalikan stash terbaru ke Workspace lalu menghapusnya dari Stash.',
+     'Mengeluarkan draf dari laci ke meja; lacinya jadi kosong.',
+     'Mengubah Workspace dan Stash (entri stash dihapus).',
+     'Kalau terjadi conflict, stash tidak terhapus otomatis. Selesaikan conflict lalu hapus manual dengan <code>git stash drop</code>.']},
+ {c:'git stash apply',g:'stash',f:0,t:1,fx:'W',d:'Mengeluarkan stash ke Workspace, tapi salinannya tetap di laci.',
+  p:['Mengembalikan stash ke Workspace, tapi salinannya tetap disimpan di Stash.',
+     'Memfotokopi draf dari laci ke meja; aslinya tetap di laci.',
+     'Mengubah Workspace. Stash tidak berubah.',
+     'Stash bisa menumpuk kalau lupa dibersihkan. Cek dengan <code>git stash list</code>, hapus dengan <code>git stash drop</code>.']}
+];
+
+const LEG={
+ move:{t:'moves data',p:['Garis dengan panah menunjukkan command yang memindahkan atau menyalin data dari satu area ke area lain.','Seperti kurir: mengambil dari titik bulat (asal) dan mengantar ke ujung panah (tujuan).','Area di ujung panah adalah area yang berubah. Klik salah satu command bergaris untuk melihat datanya mengalir.','"Pindah" di Git biasanya berarti menyalin. Area asal sering tetap punya datanya: setelah <code>git add</code>, file tetap ada di Workspace.']},
+ ro:{t:'read-only',p:['Lingkaran putus-putus menandai command yang hanya melihat: <code>git status</code>, <code>git diff</code>, <code>git diff --staged</code>, <code>git log</code>.','Seperti membuka lemari hanya untuk melihat isinya, lalu menutupnya lagi tanpa mengambil apa pun.','Tidak ada area yang berubah. Aman dijalankan kapan saja.','Read-only bukan berarti hasilnya selalu sama: hasilnya ikut berubah setiap kali kamu mengedit, add, atau commit.']}
+};
+const LBL=['Fungsi','Analogi','Sifat aksi','Jebakan umum'];
+const AN=['Stash','Workspace','Staging','Local Repo','Remote Repo'];
+
+/* ---------- render peta ---------- */
+$('#cols').innerHTML=AREAS.map((a,i)=>`<div class="col" data-c="${i}"><button class="ch" data-a="${i}" aria-label="Area ${a.n}"><b>${a.n}</b><i>${a.s}</i><span>${a.a}</span></button></div>`).join('');
+
+const item=(k,i)=>{
+ if(k.ro!==undefined){const x=k.ro*20+10;
+  return `<div class="it ro" data-i="${i}"><i class="roi" style="left:${x}%"></i><span class="ln0" style="left:calc(${x}% + 6px)"></span><button class="pl" data-i="${i}" style="left:calc(${x}% + 16px)">${k.c}</button></div>`}
+ const L=Math.min(k.f,k.t)*20+10, w=Math.abs(k.t-k.f)*20, mid=(k.f+k.t)/2*20+10, dir=k.t>k.f?'rt':'lf';
+ return `<div class="it" data-i="${i}"><span class="ln ${dir}" style="left:${L}%;width:${w}%"><i class="s"></i><i class="a"></i><b class="pk"></b></span><button class="pl" data-i="${i}" style="left:${mid}%">${k.c}</button></div>`};
+
+$('#groups').innerHTML=CATS.map((g,gi)=>{
+ const list=CMDS.map((k,i)=>[k,i]).filter(([k])=>k.g===g.k), rows=[];
+ let auto=0; list.forEach(([k,i])=>{const r=k.r!==undefined?k.r:auto++;(rows[r]=rows[r]||[]).push(item(k,i))});
+ return `<div class="grp" data-g="${gi}"><button class="cat" data-g="${gi}" aria-label="Kategori ${g.n}"><span>${g.n}</span></button><div>${rows.map(r=>`<div class="r">${r.join('')}</div>`).join('')}</div></div>`}).join('');
+
+/* ---------- render bagian belajar ---------- */
+$('#areaGrid').innerHTML=AREAS.map((a,i)=>`<button class="ar${i===1?' ws':''}" data-a="${i}"><b>${a.n}</b><em>${a.a}</em><span>${a.one}</span></button>`).join('');
+
+const CMP=[['git status',[1,2,3],'Apa kondisi kerjaku sekarang? Mana yang sudah di keranjang, mana yang masih di meja, mana yang baru?'],
+ ['git diff',[1,2],'Baris apa yang kuedit di Workspace tapi belum di-add?'],
+ ['git diff --staged',[2,3],'Baris apa yang akan masuk ke commit berikutnya?'],
+ ['git log',[3],'Commit apa saja yang sudah terjadi di masa lalu?']];
+$('#cmp').innerHTML=CMP.map(([c,h,q],n)=>`<button class="cr" data-c="${CMDS.findIndex(k=>k.c===c)}"><span class="no">${n+1}</span><code>${c}</code><div class="strip">${AN.map((a,i)=>`<i class="${h.includes(i)?'h':''}">${a}</i>`).join('')}</div><span>${q}</span></button>`).join('');
+
+const STEPS=[['Commit awal','v1','v1','v1','Ketiga area sama. <code>git status</code> bersih: tidak ada yang perlu di-commit.',[]],
+ ['Edit jadi v2','v2','v1','v1','<code>app.js</code> muncul di "Changes not staged". <code>git diff</code> menunjukkan v1 ke v2.',[0]],
+ ['git add app.js','v2','v2','v1','Pindah ke "Changes to be committed". <code>git diff</code> kosong, <code>git diff --staged</code> menunjukkan v1 ke v2.',[1]],
+ ['Edit lagi jadi v3','v3','v2','v1','Satu file, dua versi: Staging v2, Workspace v3. <code>git commit</code> sekarang menyimpan v2, bukan v3.',[0]]];
+$('#steps').innerHTML=STEPS.map(([h,w,s,l,p,nw],n)=>`<div class="st"><span class="no">${n+1}</span><h4>${h}</h4><div class="vs">${[['Workspace',w],['Staging',s],['Local',l]].map(([a,v],j)=>`<div class="${nw.includes(j)?'n':''}"><b>${v}</b>${a}</div>`).join('')}</div><p>${p}</p></div>`).join('');
+
+/* ---------- seleksi & fokus ---------- */
+const map=$('#mp'), pop=$('#pop'), caret=$('#caret');
+const SEL='.pl,.ch,.cat,.lg,.ar,.cr';
+const HOVER=matchMedia('(hover: hover) and (pointer: fine)').matches;
+let anchor=null, curKey=null, pinned=false, closeT=0, glideT=0;
+
+function clearSel(){
+ map.classList.remove('focus');
+ $$('.on,.sel,.soft').forEach(e=>e.classList.remove('on','sel','soft'));
+}
+function hiCmd(i,sel){
+ const k=CMDS[i], it=$(`.it[data-i="${i}"]`);
+ it.classList.add('on'); if(sel) it.classList.add('sel');
+ const cs=k.ro!==undefined?[k.ro]:[k.f,k.t];
+ cs.forEach(c=>$(`.col[data-c="${c}"]`).classList.add(sel?'on':'soft'));
+ $(`.cat[data-g="${CATS.findIndex(g=>g.k===k.g)}"]`).classList.add('on');
+}
+function kind(b){
+ if(b.matches('.pl')) return ['cmd',+b.dataset.i];
+ if(b.matches('.cr')) return ['cmd',+b.dataset.c];
+ if(b.matches('.ch,.ar')) return ['area',+b.dataset.a];
+ if(b.matches('.cat')) return ['cat',+b.dataset.g];
+ return ['leg',b.dataset.l];
+}
+function select(type,idx,el){
+ clearSel(); map.classList.add('focus');
+ if(type==='cmd'){hiCmd(idx,true)}
+ else if(type==='area'){
+  $(`.col[data-c="${idx}"]`).classList.add('on');
+  CMDS.forEach((k,i)=>{const cs=k.ro!==undefined?[k.ro]:[k.f,k.t]; if(cs.includes(idx)) $(`.it[data-i="${i}"]`).classList.add('on')});
+  $$(`.ar[data-a="${idx}"]`).forEach(e=>e.classList.add('on'));
+ }
+ else if(type==='cat'){
+  CMDS.forEach((k,i)=>{if(k.g===CATS[idx].k) hiCmd(i,false)});
+  $(`.cat[data-g="${idx}"]`).classList.add('on');
+ }
+ else if(type==='leg'){
+  CMDS.forEach((k,i)=>{if((idx==='ro')===(k.ro!==undefined)) $(`.it[data-i="${i}"]`).classList.add('on')});
+  $(`.lg[data-l="${idx}"]`).classList.add('on');
+ }
+ open(type,idx,el);
+}
+
+/* ---------- isi pop-up ---------- */
+const pts=(p,fx)=>`<ol class="pts">${p.map((t,n)=>`<li><h4>${LBL[n]}</h4>${n===2&&fx!==undefined?fxChips(fx):''}<p>${t}</p></li>`).join('')}</ol>`;
+const fxChips=fx=>`<div class="fx">${AN.map((a,i)=>`<span class="${fx.includes(KEYS[i])?'c':''}">${a}${fx.includes(KEYS[i])?' berubah':''}</span>`).join('')}</div>`;
+function content(type,idx){
+ if(type==='cmd'){const k=CMDS[idx], ro=k.ro!==undefined;
+  const route=ro?`<span class="bd dash">read-only · melihat ${AN[k.ro]}</span>`:`<span class="bd g">${AN[k.f]} → ${AN[k.t]}</span><span class="bd">moves data</span>`;
+  const ex=k.ex?`<div class="ex"><h5>${k.ex.h}</h5><ol>${k.ex.li.map(l=>`<li>${l}</li>`).join('')}</ol>${k.ex.term?`<div class="term">${k.ex.term}</div>`:''}</div>`:'';
+  return `<div class="ph"><div><div class="pt" id="popT">${k.c}</div><div class="badges">${route}<span class="bd">${CATS.find(g=>g.k===k.g).n}</span></div></div><button class="x" aria-label="Tutup">×</button></div><p class="lead">${k.d}</p>${pts(k.p,k.fx)}${ex}`}
+ if(type==='area'){const a=AREAS[idx];
+  return `<div class="ph"><div><div class="pt area" id="popT">${a.n}</div><div class="badges"><span class="bd g">${a.a}</span><span class="bd">${a.s}</span>${idx===1?'<span class="bd g">satu-satunya tempat edit</span>':'<span class="bd">tempat simpan, bukan tempat edit</span>'}</div></div><button class="x" aria-label="Tutup">×</button></div><p class="lead">${a.one} Command yang menyentuh area ini ikut menyala di peta.</p>${pts(a.p)}`}
+ if(type==='cat'){const g=CATS[idx];
+  return `<div class="ph"><div><div class="pt area" id="popT">${g.n}</div><div class="badges"><span class="bd g">kategori</span></div></div><button class="x" aria-label="Tutup">×</button></div><p class="lead">Semua command di kategori ini sedang disorot di peta.</p>${pts(g.p)}`}
+ const l=LEG[idx];
+ return `<div class="ph"><div><div class="pt area" id="popT">${l.t}</div><div class="badges"><span class="bd ${idx==='ro'?'dash':'g'}">indikator peta</span></div></div><button class="x" aria-label="Tutup">×</button></div>${pts(l.p)}`;
+}
+
+/* ---------- posisi vertikal adaptif ---------- */
+const M=12, GAP=14;
+function place(){
+ if(!anchor||pop.hidden) return;
+ const r=anchor.getBoundingClientRect(), vw=document.documentElement.clientWidth, vh=innerHeight;
+ const w=pop.offsetWidth, h=pop.scrollHeight+2;
+ const below=vh-r.bottom-GAP-M, above=r.top-GAP-M;
+ const dir=h<=below?'dn':h<=above?'up':(below>=above?'dn':'up');
+ const avail=Math.max(160,dir==='dn'?below:above), hh=Math.min(h,avail);
+ pop.style.maxHeight=h>avail?avail+'px':'none';
+ const cx=r.left+r.width/2, left=Math.min(Math.max(cx-w/2,M),vw-w-M);
+ const top=dir==='dn'?r.bottom+GAP:r.top-GAP-hh;
+ pop.style.left=left+'px'; pop.style.top=top+'px'; pop.dataset.dir=dir;
+ caret.dataset.dir=dir;
+ caret.style.left=Math.min(Math.max(cx,left+20),left+w-20)+'px';
+ caret.style.top=(dir==='dn'?r.bottom+GAP-7:r.top-GAP-7)+'px';
+ const off=r.bottom<0||r.top>vh; caret.style.visibility=off?'hidden':'visible';
+}
+function open(type,idx,el){
+ const live=!!anchor&&!pop.hidden&&pop.classList.contains('show');
+ anchor=el; curKey=type+idx;
+ pop.innerHTML=content(type,idx);
+ pop.classList.toggle('hov',HOVER&&!pinned);
+ pop.hidden=false; caret.hidden=false; pop.scrollTop=0; pop.style.maxHeight='none';
+ if(live){
+  pop.classList.add('glide'); caret.classList.add('glide');
+  place();
+  clearTimeout(glideT); glideT=setTimeout(()=>{pop.classList.remove('glide');caret.classList.remove('glide')},260);
+ }else{
+  pop.classList.remove('show','glide'); caret.classList.remove('show','glide');
+  place(); void pop.offsetWidth;
+  requestAnimationFrame(()=>{pop.classList.add('show');caret.classList.add('show')});
+ }
+ pop.querySelector('.x').addEventListener('click',close);
+}
+function pin(){pinned=true;pop.classList.remove('hov');pop.classList.add('pin')}
+function cancelClose(){clearTimeout(closeT);closeT=0}
+function schedClose(){if(!closeT) closeT=setTimeout(()=>{closeT=0;if(!pinned)close()},150)}
+function close(){
+ cancelClose(); pinned=false; pop.classList.remove('pin');
+ clearSel(); anchor=null; curKey=null;
+ pop.classList.remove('show'); caret.classList.remove('show');
+ setTimeout(()=>{if(!anchor){pop.hidden=true;caret.hidden=true}},300);
+}
+const inside=(el,x,y)=>{const r=el.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom};
+
+/* ---------- event: hover langsung memunculkan pop-up ---------- */
+if(HOVER){
+ document.addEventListener('pointerover',e=>{
+  if(pinned||!e.target.closest) return;
+  const b=e.target.closest(SEL); if(!b) return;
+  cancelClose();
+  if(b===anchor) return;
+  const [t,i]=kind(b); select(t,i,b);
+ });
+ document.addEventListener('pointermove',e=>{
+  if(!anchor||pinned) return;
+  const b=e.target.closest&&e.target.closest(SEL);
+  if(b||inside(pop,e.clientX,e.clientY)||inside(anchor,e.clientX,e.clientY)) cancelClose(); else schedClose();
+ });
+ document.documentElement.addEventListener('pointerleave',()=>{if(anchor&&!pinned) schedClose()});
+ addEventListener('wheel',e=>{
+  if(!anchor||pinned||pop.hidden||!inside(pop,e.clientX,e.clientY)) return;
+  if(pop.scrollHeight<=pop.clientHeight+1) return;
+  e.preventDefault(); pop.scrollTop+=e.deltaY;
+ },{passive:false});
+}
+document.addEventListener('click',e=>{
+ const t=e.target;
+ if(!pop.hidden&&pop.contains(t)) return;
+ const b=t.closest(SEL);
+ if(!b){if(anchor) close(); return}
+ const [type,idx]=kind(b), same=curKey===type+idx&&anchor===b;
+ if(HOVER){
+  if(same&&pinned){close();return}
+  if(!same){pinned=false;select(type,idx,b)}
+  pin(); return;
+ }
+ if(same){close();return}
+ select(type,idx,b);
+});
+document.addEventListener('focusin',e=>{
+ const b=e.target.closest&&e.target.closest(SEL);
+ if(!b||b===anchor||!b.matches(':focus-visible')) return;
+ pinned=false; const [t,i]=kind(b); select(t,i,b); pin();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&anchor){close()}});
+addEventListener('resize',place);
+addEventListener('scroll',e=>{
+ if(!anchor||e.target===pop) return;
+ const r=anchor.getBoundingClientRect();
+ if(r.bottom<0||r.top>innerHeight) close(); else place();
+},{passive:true,capture:true});
+
+/* ---------- navbar: tandai bagian yang sedang dilihat ---------- */
+const links=$$('.nav .lk a'), secs=links.map(a=>$(a.getAttribute('href')));
+function spy(){
+ const y=innerHeight*.35; let cur=0;
+ secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<=y) cur=i});
+ if(innerHeight+scrollY>=document.documentElement.scrollHeight-4) cur=secs.length-1;
+ links.forEach((a,i)=>a.classList.toggle('act',i===cur));
+}
+addEventListener('scroll',spy,{passive:true}); addEventListener('resize',spy); spy();
+}
+</script>
+</body>
+</html>
