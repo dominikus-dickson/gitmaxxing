@@ -627,12 +627,18 @@ function select(type,idx,el){
 /* ---------- isi pop-up ---------- */
 const pts=(p,fx)=>`<ol class="pts">${p.map((t,n)=>`<li><h4>${LBL[n]}</h4>${n===2&&fx!==undefined?fxChips(fx):''}<p>${t}</p></li>`).join('')}</ol>`;
 const fxChips=fx=>`<div class="fx">${AN.map((a,i)=>`<span class="${fx.includes(KEYS[i])?'c':''}">${a}${fx.includes(KEYS[i])?' berubah':''}</span>`).join('')}</div>`;
+const AP=[
+ 'Laci meja. Tempat menitip perubahan yang belum selesai supaya meja kerja bersih lagi, lalu nanti dikeluarkan lagi.',
+ 'Meja kerja. Folder proyekmu, satu-satunya tempat kamu benar-benar mengedit file. Area lain cuma tempat menyimpan.',
+ 'Keranjang. Tempat memilih perubahan mana yang mau ikut masuk ke commit berikutnya.',
+ 'Lemari arsip di laptop. Menyimpan semua commit (riwayat versi) proyekmu, tapi belum ada di internet.',
+ 'GitHub. Salinan proyekmu di internet untuk cadangan dan kerja bareng tim. Diisi lewat push, diambil lewat pull.'];
 function content(type,idx){
  const head=t=>`<div class="ph"><div class="pt${type==='cmd'?'':' area'}" id="popT">${t}</div><button class="x" aria-label="Tutup">×</button></div>`;
  if(type==='cmd'){const k=CMDS[idx];
   const ex=k.ex?`<div class="ex"><h5>${k.ex.h}</h5><ol>${k.ex.li.map(l=>`<li>${l}</li>`).join('')}</ol>${k.ex.term?`<div class="term">${k.ex.term}</div>`:''}</div>`:'';
   return head(k.c)+pts(k.p,k.fx)+ex}
- if(type==='area') return head(AREAS[idx].n)+pts(AREAS[idx].p);
+ if(type==='area') return head(AREAS[idx].n)+`<p class="lead">${AP[idx]}</p>`;
  if(type==='cat') return head(CATS[idx].n)+pts(CATS[idx].p);
  return head(LEG[idx].t)+pts(LEG[idx].p);
 }
