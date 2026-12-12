@@ -157,7 +157,8 @@ h1{margin:0;font-size:clamp(30px,4vw,44px);line-height:1.05;font-weight:800;lett
 .x{flex:none;width:44px;height:44px;margin:-10px -10px 0 0;border-radius:12px;font-size:22px;color:var(--t3);transition:color .2s,background .2s}
 .x:hover{color:var(--t);background:var(--d1)}
 .lead{margin:10px 0 12px;color:var(--t2);font-size:15px}
-ol.pts{list-style:none;margin:0;padding:0;counter-reset:n}
+ol.pts{list-style:none;margin:12px 0 0;padding:0;counter-reset:n}
+.ph{align-items:center}
 ol.pts>li{position:relative;counter-increment:n;padding:10px 0 10px 40px;border-top:1px solid var(--d1)}
 ol.pts>li::before{content:counter(n);position:absolute;left:0;top:10px;width:27px;height:27px;display:grid;place-items:center;border-radius:8px;background:var(--d1);border:1px solid var(--g2);color:var(--g);font:700 13px/1 "JetBrains Mono",monospace}
 .pts h4{margin:2px 0 3px;font-size:13.5px;font-weight:700;color:var(--t)}
@@ -627,16 +628,13 @@ function select(type,idx,el){
 const pts=(p,fx)=>`<ol class="pts">${p.map((t,n)=>`<li><h4>${LBL[n]}</h4>${n===2&&fx!==undefined?fxChips(fx):''}<p>${t}</p></li>`).join('')}</ol>`;
 const fxChips=fx=>`<div class="fx">${AN.map((a,i)=>`<span class="${fx.includes(KEYS[i])?'c':''}">${a}${fx.includes(KEYS[i])?' berubah':''}</span>`).join('')}</div>`;
 function content(type,idx){
- if(type==='cmd'){const k=CMDS[idx], ro=k.ro!==undefined;
-  const route=ro?`<span class="bd dash">read-only · melihat ${AN[k.ro]}</span>`:`<span class="bd g">${AN[k.f]} → ${AN[k.t]}</span><span class="bd">moves data</span>`;
+ const head=t=>`<div class="ph"><div class="pt${type==='cmd'?'':' area'}" id="popT">${t}</div><button class="x" aria-label="Tutup">×</button></div>`;
+ if(type==='cmd'){const k=CMDS[idx];
   const ex=k.ex?`<div class="ex"><h5>${k.ex.h}</h5><ol>${k.ex.li.map(l=>`<li>${l}</li>`).join('')}</ol>${k.ex.term?`<div class="term">${k.ex.term}</div>`:''}</div>`:'';
-  return `<div class="ph"><div><div class="pt" id="popT">${k.c}</div><div class="badges">${route}<span class="bd">${CATS.find(g=>g.k===k.g).n}</span></div></div><button class="x" aria-label="Tutup">×</button></div><p class="lead">${k.d}</p>${pts(k.p,k.fx)}${ex}`}
- if(type==='area'){const a=AREAS[idx];
-  return `<div class="ph"><div><div class="pt area" id="popT">${a.n}</div><div class="badges"><span class="bd g">${a.a}</span><span class="bd">${a.s}</span>${idx===1?'<span class="bd g">satu-satunya tempat edit</span>':'<span class="bd">tempat simpan, bukan tempat edit</span>'}</div></div><button class="x" aria-label="Tutup">×</button></div><p class="lead">${a.one} Command yang menyentuh area ini ikut menyala di peta.</p>${pts(a.p)}`}
- if(type==='cat'){const g=CATS[idx];
-  return `<div class="ph"><div><div class="pt area" id="popT">${g.n}</div><div class="badges"><span class="bd g">kategori</span></div></div><button class="x" aria-label="Tutup">×</button></div><p class="lead">Semua command di kategori ini sedang disorot di peta.</p>${pts(g.p)}`}
- const l=LEG[idx];
- return `<div class="ph"><div><div class="pt area" id="popT">${l.t}</div><div class="badges"><span class="bd ${idx==='ro'?'dash':'g'}">indikator peta</span></div></div><button class="x" aria-label="Tutup">×</button></div>${pts(l.p)}`;
+  return head(k.c)+pts(k.p,k.fx)+ex}
+ if(type==='area') return head(AREAS[idx].n)+pts(AREAS[idx].p);
+ if(type==='cat') return head(CATS[idx].n)+pts(CATS[idx].p);
+ return head(LEG[idx].t)+pts(LEG[idx].p);
 }
 
 /* ---------- posisi vertikal adaptif ---------- */
@@ -645,9 +643,10 @@ function place(){
  if(!anchor||pop.hidden) return;
  const r=anchor.getBoundingClientRect(), vw=document.documentElement.clientWidth, vh=innerHeight;
  const w=pop.offsetWidth, h=pop.scrollHeight+2;
- const below=vh-r.bottom-GAP-M, above=r.top-GAP-M;
+ const hb=anchor.closest("#mp")?$(".ch").getBoundingClientRect().bottom+8:0, lim=hb&&hb<=r.top?Math.max(M,hb):M;
+ const below=vh-r.bottom-GAP-M, above=r.top-GAP-lim;
  const dir=h<=below?'dn':h<=above?'up':(below>=above?'dn':'up');
- const avail=Math.max(160,dir==='dn'?below:above), hh=Math.min(h,avail);
+ const avail=Math.max(100,dir==="dn"?below:above), hh=Math.min(h,avail);
  pop.style.maxHeight=h>avail?avail+'px':'none';
  const cx=r.left+r.width/2, left=Math.min(Math.max(cx-w/2,M),vw-w-M);
  const top=dir==='dn'?r.bottom+GAP:r.top-GAP-hh;
