@@ -138,6 +138,10 @@ h1{margin:0;font-size:clamp(30px,4vw,44px);line-height:1.05;font-weight:800;lett
 #pop[data-dir=up]{--off:12px}
 #pop.show{opacity:1;transform:none}
 #pop.hov{pointer-events:none}
+#pop.wide{width:min(660px,calc(100vw - 24px))}
+#pop .tw{margin-top:12px;padding:12px 14px;background:var(--d0)}
+#pop .tw+ol.pts{margin-top:14px}
+.cr.on{border-color:var(--g);box-shadow:0 0 24px rgba(93,214,44,.1)}
 #pop.pin{border-color:var(--g)}
 #pop.glide{transition:opacity .28s var(--ease),transform .34s var(--ease),top .22s var(--ease),left .22s var(--ease)}
 .caret{pointer-events:none}
@@ -195,7 +199,7 @@ main{padding-bottom:60px}
 .nl li{position:relative;counter-increment:n;padding:6px 0 6px 34px;color:var(--t2);font-size:15px}
 .nl li::before{content:counter(n);position:absolute;left:0;top:7px;width:23px;height:23px;display:grid;place-items:center;border-radius:7px;border:1px solid var(--g2);color:var(--g);font:700 12px/1 "JetBrains Mono",monospace}
 .nl b{color:var(--t)}
-.terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.cmp{display:grid;gap:8px}
 .tw{margin:0;padding:16px 18px;border:1px solid var(--d1);border-radius:14px;background:rgba(15,15,15,.86);backdrop-filter:blur(8px);font:12.5px/1.6 "JetBrains Mono",ui-monospace,monospace;font-variant-ligatures:none;color:var(--t2);white-space:pre;overflow-x:auto;tab-size:4}
 .tw b{color:var(--t);font-weight:600}
 .tw .pr{color:var(--g)}
@@ -204,7 +208,6 @@ main{padding-bottom:60px}
 .tw .at{color:rgba(93,214,44,.65)}
 .tw .hs{color:#E3C766}
 .tw .rf{color:#F27A7A}
-@media(max-width:900px){.terms{grid-template-columns:minmax(0,1fr)}}
 .cr{display:grid;grid-template-columns:36px minmax(0,200px) minmax(0,1.1fr) minmax(0,1.4fr);align-items:center;gap:14px;padding:12px 16px;border:1px solid var(--d1);border-radius:14px;background:rgba(15,15,15,.72);backdrop-filter:blur(8px);text-align:left;transition:border-color .3s}
 .cr:hover{border-color:var(--g2)}
 .cr .no{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;border:1px solid var(--g2);color:var(--g);font:700 13px/1 "JetBrains Mono",monospace}
@@ -301,7 +304,8 @@ main{padding-bottom:60px}
 
   <section class="sec" id="inspect">
     <h2>INSPECT</h2>
-    <div class="terms">
+    <div class="cmp" id="cmp"></div>
+<template id="outs">
 <pre class="tw"><span class="pr">$</span> <b>git status</b>
 On branch main
 Your branch is up to date with 'origin/main'.
@@ -358,7 +362,7 @@ Date:   Thu Dec 10 16:02:41 2026 +0800
 <span class="ok">+  border-radius: 8px;</span>
    color: white;
  }</pre>
-    </div>
+</template>
   </section>
 
   <div id="faq">
@@ -636,6 +640,29 @@ $('#groups').innerHTML=CATS.map((g,gi)=>{
 $('#areaGrid').innerHTML=AREAS.map((a,i)=>`<button class="ar${i===1?' ws':''}" data-a="${i}"><b>${a.n}</b><em>${a.a}</em><span>${a.one}</span></button>`).join('');
 
 
+/* baris INSPECT: o = urutan output di <template id="outs"> */
+const CMP=[['git status',[1,2,3],'Apa kondisi kerjaku sekarang? Mana yang sudah di keranjang, mana yang masih di meja, mana yang baru?',0,
+  ['Baris atas: <code>On branch main</code> berarti kamu sedang di branch main. <code>up to date with \'origin/main\'</code> berarti commit di laptop sama dengan GitHub (menurut fetch terakhir). Kalau tertulis <code>ahead by 1 commit</code>, ada commit yang belum di-push.',
+   'Hijau di bawah <code>Changes to be committed</code>: sudah ada di Staging. <code>style.css</code> akan ikut masuk ke commit berikutnya.',
+   'Merah di bawah <code>Changes not staged for commit</code>: file lama yang diedit tapi belum di-add. <code>index.html</code> tidak ikut commit sebelum kamu <code>git add</code>.',
+   'Merah di bawah <code>Untracked files</code>: file baru yang belum dikenal Git, yaitu <code>catatan.txt</code>. Kalimat dalam kurung cuma saran command dari Git, boleh diabaikan.']],
+ ['git diff',[1,2],'Baris apa yang kuedit di Workspace tapi belum di-add?',2,
+  ['<code>diff --git a/index.html b/index.html</code>: nama file yang dibandingkan. <code>a/</code> adalah versi di Staging, <code>b/</code> versi di Workspace.',
+   'Baris <code>index …</code>, <code>---</code>, dan <code>+++</code> cuma info teknis, boleh dilewati.',
+   '<code>@@ -10,7 +10,7 @@</code>: lokasi potongan. Mulai baris 10, ditampilkan 7 baris.',
+   'Merah dengan <code>-</code> = baris dihapus, hijau dengan <code>+</code> = baris ditambah, tanpa tanda = baris di sekitarnya yang tidak berubah. Di sini judul <code>Toko Kue Bunda</code> diganti jadi <code>Toko Kue Bunda Sari</code>, tapi belum di-add.']],
+ ['git diff --staged',[2,3],'Baris apa yang akan masuk ke commit berikutnya?',3,
+  ['Formatnya sama persis dengan <code>git diff</code>. Bedanya, <code>a/</code> adalah commit terakhir dan <code>b/</code> versi di Staging.',
+   '<code>@@ -8,6 +8,7 @@ body {</code>: mulai baris 8, versi lama 6 baris jadi 7 baris. Teks setelah <code>@@</code> menunjukkan lokasi terdekat di file.',
+   'Baris merah <code>-  background: gray;</code> dihapus, dua baris hijau <code>+</code> ditambah.',
+   'Inilah persis yang akan tersimpan saat <code>git commit</code>. Kalau output-nya kosong, berarti belum ada yang di-add.']],
+ ['git log',[3],'Commit apa saja yang sudah terjadi di masa lalu?',1,
+  ['<code>commit a1b2c3d…</code>: kode unik (hash) tiap commit. Cukup 7 karakter pertama, misalnya <code>git revert a1b2c3d</code>.',
+   '<code>(HEAD -> main, origin/main)</code>: HEAD adalah posisimu sekarang, di branch main. <code>origin/main</code> di commit yang sama berarti GitHub sudah punya commit ini.',
+   '<code>Author</code> dan <code>Date</code>: siapa yang membuat commit dan kapan.',
+   'Baris yang menjorok (<code>Tambah tombol login</code>) adalah pesan commit. Urutannya dari paling baru ke paling lama. Tekan <code>q</code> untuk keluar kalau log-nya panjang.']]];
+$('#cmp').innerHTML=CMP.map(([c,h,q],n)=>`<button class="cr" data-o="${n}"><span class="no">${n+1}</span><code>${c}</code><div class="strip">${AN.map((a,i)=>`<i class="${h.includes(i)?'h':''}">${a}</i>`).join('')}</div><span>${q}</span></button>`).join('');
+
 const STEPS=[['Commit awal','v1','v1','v1','Ketiga area sama. <code>git status</code> bersih: tidak ada yang perlu di-commit.',[]],
  ['Edit jadi v2','v2','v1','v1','<code>app.js</code> muncul di "Changes not staged". <code>git diff</code> menunjukkan v1 ke v2.',[0]],
  ['git add app.js','v2','v2','v1','Pindah ke "Changes to be committed". <code>git diff</code> kosong, <code>git diff --staged</code> menunjukkan v1 ke v2.',[1]],
@@ -661,7 +688,7 @@ function hiCmd(i,sel){
 }
 function kind(b){
  if(b.matches('.pl')) return ['cmd',+b.dataset.i];
- if(b.matches('.cr')) return ['cmd',+b.dataset.c];
+ if(b.matches('.cr')) return ['out',+b.dataset.o];
  if(b.matches('.ch,.ar')) return ['area',+b.dataset.a];
  if(b.matches('.cat')) return ['cat',+b.dataset.g];
  return ['leg',b.dataset.l];
@@ -669,6 +696,7 @@ function kind(b){
 function select(type,idx,el){
  clearSel(); map.classList.add('focus');
  if(type==='cmd'){hiCmd(idx,true)}
+ else if(type==='out'){el.classList.add('on')}
  else if(type==='area'){
   $(`.col[data-c="${idx}"]`).classList.add('on');
   CMDS.forEach((k,i)=>{const cs=k.ro!==undefined?[k.ro]:[k.f,k.t]; if(cs.includes(idx)) $(`.it[data-i="${i}"]`).classList.add('on')});
@@ -699,6 +727,10 @@ function content(type,idx){
  if(type==='cmd'){const k=CMDS[idx];
   const ex=k.ex?`<div class="ex"><h5>${k.ex.h}</h5><ol>${k.ex.li.map(l=>`<li>${l}</li>`).join('')}</ol>${k.ex.term?`<div class="term">${k.ex.term}</div>`:''}</div>`:'';
   return head(k.c)+pts(k.p,k.fx)+ex}
+ if(type==='out'){const o=CMP[idx];
+  return `<div class="ph"><div class="pt" id="popT">${o[0]}</div><button class="x" aria-label="Tutup">×</button></div>`
+   +$('#outs').content.children[o[3]].outerHTML
+   +`<ol class="pts">${o[4].map(t=>`<li><p>${t}</p></li>`).join('')}</ol>`}
  if(type==='area') return head(AREAS[idx].n)+`<p class="lead">${AP[idx]}</p>`;
  if(type==='cat') return head(CATS[idx].n)+pts(CATS[idx].p);
  return head(LEG[idx].t)+pts(LEG[idx].p);
@@ -727,6 +759,7 @@ function open(type,idx,el){
  const live=!!anchor&&!pop.hidden&&pop.classList.contains('show');
  anchor=el; curKey=type+idx;
  pop.innerHTML=content(type,idx);
+ pop.classList.toggle('wide',type==='out');
  pop.classList.toggle('hov',HOVER&&!pinned);
  pop.hidden=false; caret.hidden=false; pop.scrollTop=0; pop.style.maxHeight='none';
  if(live){
