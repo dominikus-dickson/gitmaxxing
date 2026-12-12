@@ -195,7 +195,16 @@ main{padding-bottom:60px}
 .nl li{position:relative;counter-increment:n;padding:6px 0 6px 34px;color:var(--t2);font-size:15px}
 .nl li::before{content:counter(n);position:absolute;left:0;top:7px;width:23px;height:23px;display:grid;place-items:center;border-radius:7px;border:1px solid var(--g2);color:var(--g);font:700 12px/1 "JetBrains Mono",monospace}
 .nl b{color:var(--t)}
-.cmp{display:grid;gap:8px}
+.terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.tw{margin:0;padding:16px 18px;border:1px solid var(--d1);border-radius:14px;background:rgba(15,15,15,.86);backdrop-filter:blur(8px);font:12.5px/1.6 "JetBrains Mono",ui-monospace,monospace;font-variant-ligatures:none;color:var(--t2);white-space:pre;overflow-x:auto;tab-size:4}
+.tw b{color:var(--t);font-weight:600}
+.tw .pr{color:var(--g)}
+.tw .ok{color:var(--g)}
+.tw .no{color:#F27A7A}
+.tw .at{color:rgba(93,214,44,.65)}
+.tw .hs{color:#E3C766}
+.tw .rf{color:#F27A7A}
+@media(max-width:900px){.terms{grid-template-columns:minmax(0,1fr)}}
 .cr{display:grid;grid-template-columns:36px minmax(0,200px) minmax(0,1.1fr) minmax(0,1.4fr);align-items:center;gap:14px;padding:12px 16px;border:1px solid var(--d1);border-radius:14px;background:rgba(15,15,15,.72);backdrop-filter:blur(8px);text-align:left;transition:border-color .3s}
 .cr:hover{border-color:var(--g2)}
 .cr .no{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;border:1px solid var(--g2);color:var(--g);font:700 13px/1 "JetBrains Mono",monospace}
@@ -292,7 +301,64 @@ main{padding-bottom:60px}
 
   <section class="sec" id="inspect">
     <h2>INSPECT</h2>
-    <div class="cmp" id="cmp"></div>
+    <div class="terms">
+<pre class="tw"><span class="pr">$</span> <b>git status</b>
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Changes to be committed:
+  (use "git restore --staged &lt;file&gt;..." to unstage)
+	<span class="ok">modified:   style.css</span>
+
+Changes not staged for commit:
+  (use "git add &lt;file&gt;..." to update what will be committed)
+  (use "git restore &lt;file&gt;..." to discard changes in working directory)
+	<span class="no">modified:   index.html</span>
+
+Untracked files:
+  (use "git add &lt;file&gt;..." to include in what will be committed)
+	<span class="no">catatan.txt</span></pre>
+<pre class="tw"><span class="pr">$</span> <b>git log</b>
+<span class="hs">commit a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0</span> (<span class="ok">HEAD -&gt; main</span>, <span class="rf">origin/main</span>)
+Author: Dominic &lt;dominic@example.com&gt;
+Date:   Fri Dec 11 20:14:05 2026 +0800
+
+    Tambah tombol login
+
+<span class="hs">commit 7f6e5d4c3b2a19087f6e5d4c3b2a19087f6e5d4c</span>
+Author: Dominic &lt;dominic@example.com&gt;
+Date:   Thu Dec 10 16:02:41 2026 +0800
+
+    Buat halaman utama</pre>
+<pre class="tw"><span class="pr">$</span> <b>git diff</b>
+<b>diff --git a/index.html b/index.html</b>
+<b>index 3f2a1c4..8d9e0b7 100644</b>
+<b>--- a/index.html</b>
+<b>+++ b/index.html</b>
+<span class="at">@@ -10,7 +10,7 @@</span>
+ &lt;body&gt;
+   &lt;header&gt;
+     &lt;img src="logo.png" alt="logo"&gt;
+<span class="no">-    &lt;h1&gt;Toko Kue Bunda&lt;/h1&gt;</span>
+<span class="ok">+    &lt;h1&gt;Toko Kue Bunda Sari&lt;/h1&gt;</span>
+     &lt;nav&gt;
+       &lt;a href="/"&gt;Beranda&lt;/a&gt;
+       &lt;a href="/menu"&gt;Menu&lt;/a&gt;</pre>
+<pre class="tw"><span class="pr">$</span> <b>git diff --staged</b>
+<b>diff --git a/style.css b/style.css</b>
+<b>index 9b1d2e0..4c7a8f3 100644</b>
+<b>--- a/style.css</b>
+<b>+++ b/style.css</b>
+<span class="at">@@ -8,6 +8,7 @@</span> body {
+
+ .tombol {
+   padding: 10px 16px;
+<span class="no">-  background: gray;</span>
+<span class="ok">+  background: #5DD62C;</span>
+<span class="ok">+  border-radius: 8px;</span>
+   color: white;
+ }</pre>
+    </div>
   </section>
 
   <div id="faq">
@@ -569,11 +635,6 @@ $('#groups').innerHTML=CATS.map((g,gi)=>{
 /* ---------- render bagian belajar ---------- */
 $('#areaGrid').innerHTML=AREAS.map((a,i)=>`<button class="ar${i===1?' ws':''}" data-a="${i}"><b>${a.n}</b><em>${a.a}</em><span>${a.one}</span></button>`).join('');
 
-const CMP=[['git status',[1,2,3],'Apa kondisi kerjaku sekarang? Mana yang sudah di keranjang, mana yang masih di meja, mana yang baru?'],
- ['git diff',[1,2],'Baris apa yang kuedit di Workspace tapi belum di-add?'],
- ['git diff --staged',[2,3],'Baris apa yang akan masuk ke commit berikutnya?'],
- ['git log',[3],'Commit apa saja yang sudah terjadi di masa lalu?']];
-$('#cmp').innerHTML=CMP.map(([c,h,q],n)=>`<button class="cr" data-c="${CMDS.findIndex(k=>k.c===c)}"><span class="no">${n+1}</span><code>${c}</code><div class="strip">${AN.map((a,i)=>`<i class="${h.includes(i)?'h':''}">${a}</i>`).join('')}</div><span>${q}</span></button>`).join('');
 
 const STEPS=[['Commit awal','v1','v1','v1','Ketiga area sama. <code>git status</code> bersih: tidak ada yang perlu di-commit.',[]],
  ['Edit jadi v2','v2','v1','v1','<code>app.js</code> muncul di "Changes not staged". <code>git diff</code> menunjukkan v1 ke v2.',[0]],
